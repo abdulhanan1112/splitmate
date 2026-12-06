@@ -17,7 +17,7 @@ const INITIAL_GROUPS = [
   { id: 3, name: "Northern Trip", members: 6, balance: 0 },
 ];
 
-export default function MyGroupsScreen({ onLogout }) {
+export default function MyGroupsScreen({ onLogout, onOpenGroup }) {
   const [groups, setGroups] = useState(INITIAL_GROUPS);
   const [groupName, setGroupName] = useState("");
   const nextId = useRef(4);
@@ -105,7 +105,7 @@ export default function MyGroupsScreen({ onLogout }) {
               name={group.name}
               members={group.members}
               balance={group.balance}
-              onPress={() => {}}
+              onPress={() => onOpenGroup(group)}
             />
           ))
         )}

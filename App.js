@@ -3,18 +3,37 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaView, StyleSheet } from "react-native";
 import AuthScreen from "./components/AuthScreen";
 import MyGroupsScreen from "./components/MyGroupsScreen";
+import GroupScreen from "./components/GroupScreen";
 
 export default function App() {
   const [screen, setScreen] = useState("auth");
+  const [selectedGroup, setSelectedGroup] = useState(null);
+
+  const openGroup = (group) => {
+    setSelectedGroup(group);
+    setScreen("group");
+  };
+
+  const closeGroup = () => {
+    setSelectedGroup(null);
+    setScreen("groups");
+  };
 
   return (
     <SafeAreaView style={styles.root}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       {screen === "auth" ? (
         <AuthScreen onAuthenticated={() => setScreen("groups")} />
-      ) : (
-        <MyGroupsScreen onLogout={() => setScreen("auth")} />
-      )}
+      ) : null}
+      {screen === "groups" ? (
+        <MyGroupsScreen
+          onLogout={() => setScreen("auth")}
+          onOpenGroup={openGroup}
+        />
+      ) : null}
+      {screen === "group" && selectedGroup ? (
+        <GroupScreen group={selectedGroup} onBack={closeGroup} />
+      ) : null}
     </SafeAreaView>
   );
 }
