@@ -11,7 +11,7 @@ import {
 import FormField from "./FormField";
 import PrimaryButton from "./PrimaryButton";
 
-export default function AuthScreen() {
+export default function AuthScreen({ onAuthenticated }) {
   const [mode, setMode] = useState("login");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -71,7 +71,10 @@ export default function AuthScreen() {
             toggleable
           />
 
-          <PrimaryButton label={isLogin ? "Login" : "Register"} onPress={() => {}} />
+          <PrimaryButton
+            label={isLogin ? "Login" : "Register"}
+            onPress={onAuthenticated}
+          />
 
           <View style={styles.switchRow}>
             <Text style={styles.switchText}>
