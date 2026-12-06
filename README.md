@@ -1,69 +1,157 @@
-# React Native Starter — PUCIT, BSSE 2024
+# SplitMate – Group Expense Sharing App
 
-This project is pinned to **Expo SDK 54**. Do not upgrade anything.
+**SplitMate** is a mobile application designed to make sharing expenses among friends, university students, and flatmates simple and transparent. Users can create groups, record shared expenses, track individual balances, and manage settlements without manually calculating who owes whom.
 
-## Do this at home BEFORE Lecture 8
+The application is developed as a BS Software Engineering semester project at Punjab University College of Information Technology (PUCIT).
 
-Not in the lab. The install downloads roughly 300 MB and sixty students
-doing it at once will take the lab network down.
+## Features
 
-    cd rn-starter
-    npm install
+### Core Features
 
-When it finishes you will have a `node_modules` folder. That means you are ready.
+- **User Authentication:** Register and log in using email and password.
+- **Group Management:** Create expense-sharing groups and manage group members.
+- **Multiple Payers:** Record expenses paid by one or more group members.
+- **Equal Expense Splitting:** Automatically divide expenses among selected participants.
+- **Expense History:** View, edit, and delete recorded expenses.
+- **Balance Tracking:** Calculate how much each member owes or is owed.
+- **Settlement Management:** Record repayments between group members.
+- **Debt Simplification:** Generate suggested payments to help settle outstanding balances.
 
-## Install Expo Go on your phone
+### Additional Features
 
-| Phone   | Where to get it                                    |
-|---------|----------------------------------------------------|
-| Android | expo.dev/go — choose the **SDK 54** build          |
-| iPhone  | App Store — the normal Expo Go                     |
+- New activity indicators for groups.
+- WhatsApp payment reminders through pre-filled links.
+- Edit personal display name.
+- Rename existing groups.
 
-Android students: use expo.dev/go, not whatever the Play Store offers.
-A newer Expo Go will refuse to open this project.
+## Technology Stack
 
-## Running it
+| Technology | Purpose |
+|---|---|
+| React Native | Mobile application development |
+| Expo | Development and application tooling |
+| TypeScript | Type-safe application development |
+| Supabase | Backend services and authentication |
+| PostgreSQL | Relational database |
+| Git & GitHub | Version control and collaboration |
 
-    npx expo start
+## Application Screens
 
-A QR code appears. Scan it with the Expo Go app on Android, or with the
-built-in Camera app on iPhone. Your phone and your laptop must be on the
-**same WiFi**.
+1. Login / Register
+2. My Groups
+3. Group (History, Balances, Members)
+4. Add / Edit Expense
+5. Expense Details
+6. Settle Up
 
-Leave that command running — it is a server. Closing the terminal stops your app.
+## How It Works
 
-### Useful keys while it runs
+1. A user registers and logs into SplitMate.
+2. The user creates a group and adds friends who have already registered.
+3. Group members record shared expenses.
+4. SplitMate calculates each participant's share.
+5. The application tracks individual balances.
+6. Members can record settlements when debts are repaid.
 
-| Key      | What it does                  |
-|----------|-------------------------------|
-| `r`      | Reload the app                |
-| `m`      | Open the developer menu       |
-| `a`      | Open an Android emulator      |
-| `Ctrl+C` | Stop the server               |
+## Expense Calculation
 
-## If the QR will not connect
+SplitMate stores monetary values as whole paisa to avoid floating-point rounding errors.
 
-1. Check both devices are on the same WiFi, and that mobile data is off on the phone.
-2. Try your own phone's hotspot: connect the laptop to it.
-3. Run `npx expo start --tunnel` — slower, but it works around a network
-   that blocks devices from talking to each other.
+For example, splitting Rs. 500 equally among three participants:
 
-## If your phone says "Project is incompatible with this version of Expo Go"
+- Participant 1: Rs. 166.67
+- Participant 2: Rs. 166.67
+- Participant 3: Rs. 166.66
 
-Your Expo Go is the wrong version. Install the SDK 54 build. Your code is fine.
+**Total: Rs. 500.00**
 
-## Which files matter
+## Project Scope
 
-| File           | Edit it?                       |
-|----------------|--------------------------------|
-| `App.js`       | Yes — this is your screen      |
-| `app.json`     | Yes — app name and settings    |
-| `package.json` | No — the pinned versions       |
-| `node_modules/`| Never                          |
+- No real money transfers or payment gateway integration.
+- No bank or card details are stored.
+- All expenses and settlements are entered manually.
+- No offline mode; an internet connection is required.
+- No push notifications or background location tracking.
+- WhatsApp reminders open WhatsApp; the application does not send messages itself.
 
-## Never do this
+## Getting Started
 
-    npm update
-    npm install expo@latest
+### Prerequisites
 
-Both will break the project so that it no longer opens in Expo Go.
+- Node.js and npm
+- Expo development environment
+- Supabase account
+- Expo Go on an Android device (or a suitable development environment)
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/abdulhanan1112/splitmate.git
+```
+
+Navigate to the project directory:
+
+```bash
+cd splitmate
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+### Environment Configuration
+
+Create a `.env` file in the project root:
+
+```env
+EXPO_PUBLIC_SUPABASE_URL=your_supabase_project_url
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+```
+
+Configure your Supabase project and database before running the application.
+
+Never expose your Supabase secret or service-role key in the mobile application.
+
+### Run the Application
+
+```bash
+npx expo start
+```
+
+Scan the QR code using Expo Go to run the application on your Android device.
+
+## Database
+
+SplitMate uses Supabase PostgreSQL as its hosted database.
+
+The database will manage:
+
+- User profiles
+- Expense-sharing groups
+- Group memberships
+- Expenses
+- Expense payers
+- Expense participants
+- Settlements
+
+Row Level Security (RLS) policies will ensure users can access only the data they are authorized to access.
+
+## Future Development
+
+The project will be developed incrementally through semester deliverables, with priority given to authentication, database integration, expense management, balance calculations, and settlement functionality.
+
+## Developer
+
+**Muhammad Hanan**
+
+- Roll Number: BSEF24M003
+- Degree: BS Software Engineering
+- Institution: Punjab University College of Information Technology (PUCIT)
+
+## License
+
+This project is developed for academic purposes as part of the BS Software Engineering semester project.
