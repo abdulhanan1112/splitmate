@@ -61,12 +61,16 @@ function balanceColor(value) {
   return "#64748B";
 }
 
-function HistoryRow({ item }) {
+function HistoryRow({ item, onEdit }) {
   const isSettlement = item.type === "settlement";
   return (
     <Pressable
       style={styles.historyRow}
-      onPress={() => {}}
+      onPress={() => {
+        if (!isSettlement) {
+          onEdit(item);
+        }
+      }}
       android_ripple={{ color: "rgba(10, 37, 64, 0.06)" }}
     >
       <View style={[styles.historyIcon, isSettlement && styles.historyIconSettlement]}>
@@ -87,7 +91,7 @@ function HistoryRow({ item }) {
   );
 }
 
-function HistoryTab() {
+function HistoryTab({ onEdit }) {
   if (HISTORY.length === 0) {
     return (
       <View style={styles.tabEmpty}>
@@ -98,7 +102,7 @@ function HistoryTab() {
   return (
     <View>
       {HISTORY.map((item) => (
-        <HistoryRow key={item.id} item={item} />
+        <HistoryRow key={item.id} item={item} onEdit={onEdit} />
       ))}
     </View>
   );
@@ -220,7 +224,7 @@ function MembersTab() {
   );
 }
 
-export default function GroupScreen({ group, onBack }) {
+export default function GroupScreen({ group, onBack, onAddExpense, onEditExpense }) {
   const [activeTab, setActiveTab] = useState("history");
 
   return (
@@ -253,7 +257,7 @@ export default function GroupScreen({ group, onBack }) {
         <View style={styles.actions}>
           <Pressable
             style={styles.addExpenseButton}
-            onPress={() => {}}
+            onPress={onAddExpense}
             android_ripple={{ color: "rgba(255, 255, 255, 0.2)" }}
           >
             <Text style={styles.addExpenseText}>Add Expense</Text>
@@ -292,7 +296,7 @@ export default function GroupScreen({ group, onBack }) {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {activeTab === "history" ? <HistoryTab /> : null}
+        {activeTab === "history" ? <HistoryTab onEdit={onEditExpense} /> : null}
         {activeTab === "balances" ? <BalancesTab /> : null}
         {activeTab === "members" ? <MembersTab /> : null}
       </ScrollView>

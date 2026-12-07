@@ -4,10 +4,12 @@ import { SafeAreaView, StyleSheet } from "react-native";
 import AuthScreen from "./components/AuthScreen";
 import MyGroupsScreen from "./components/MyGroupsScreen";
 import GroupScreen from "./components/GroupScreen";
+import ExpenseScreen from "./components/ExpenseScreen";
 
 export default function App() {
   const [screen, setScreen] = useState("auth");
   const [selectedGroup, setSelectedGroup] = useState(null);
+  const [expenseMode, setExpenseMode] = useState("add");
 
   const openGroup = (group) => {
     setSelectedGroup(group);
@@ -17,6 +19,20 @@ export default function App() {
   const closeGroup = () => {
     setSelectedGroup(null);
     setScreen("groups");
+  };
+
+  const openAddExpense = () => {
+    setExpenseMode("add");
+    setScreen("expense");
+  };
+
+  const openEditExpense = () => {
+    setExpenseMode("edit");
+    setScreen("expense");
+  };
+
+  const closeExpense = () => {
+    setScreen("group");
   };
 
   return (
@@ -32,7 +48,19 @@ export default function App() {
         />
       ) : null}
       {screen === "group" && selectedGroup ? (
-        <GroupScreen group={selectedGroup} onBack={closeGroup} />
+        <GroupScreen
+          group={selectedGroup}
+          onBack={closeGroup}
+          onAddExpense={openAddExpense}
+          onEditExpense={openEditExpense}
+        />
+      ) : null}
+      {screen === "expense" && selectedGroup ? (
+        <ExpenseScreen
+          mode={expenseMode}
+          group={selectedGroup}
+          onBack={closeExpense}
+        />
       ) : null}
     </SafeAreaView>
   );
