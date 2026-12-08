@@ -8,11 +8,72 @@ import {
   View,
 } from "react-native";
 
-const HISTORY = [
-  { id: 1, type: "expense", description: "Dinner", amount: 1500, paidBy: "Ali", date: "5 Dec 2026" },
-  { id: 2, type: "expense", description: "Petrol", amount: 2000, paidBy: "Ahmed", date: "4 Dec 2026" },
-  { id: 3, type: "expense", description: "Movie Tickets", amount: 1200, paidBy: "Hamza", date: "3 Dec 2026" },
-  { id: 4, type: "settlement", description: "Settlement", amount: 300, from: "Ali", to: "Ahmed", date: "2 Dec 2026" },
+export const INITIAL_EXPENSES = [
+  {
+    id: 1,
+    type: "expense",
+    description: "Dinner",
+    amount: 500,
+    date: "5 December 2026",
+    payers: [
+      { member: "Ali", amount: 200 },
+      { member: "Ahmed", amount: 300 },
+    ],
+    participants: ["Ali", "Ahmed", "Hamza"],
+    shares: [
+      { name: "Ali", share: 166.67 },
+      { name: "Ahmed", share: 166.67 },
+      { name: "Hamza", share: 166.66 },
+    ],
+    enteredBy: "Hanan",
+  },
+  {
+    id: 2,
+    type: "expense",
+    description: "Petrol",
+    amount: 2000,
+    date: "4 December 2026",
+    payers: [{ member: "Ahmed", amount: 2000 }],
+    participants: ["Ali", "Ahmed", "Hamza", "Hanan", "Usman"],
+    shares: [
+      { name: "Ali", share: 400 },
+      { name: "Ahmed", share: 400 },
+      { name: "Hamza", share: 400 },
+      { name: "Hanan", share: 400 },
+      { name: "Usman", share: 400 },
+    ],
+    enteredBy: "Hanan",
+  },
+  {
+    id: 3,
+    type: "expense",
+    description: "Movie Tickets",
+    amount: 1200,
+    date: "3 December 2026",
+    payers: [{ member: "Hamza", amount: 1200 }],
+    participants: ["Ali", "Ahmed", "Hamza", "Hanan", "Usman"],
+    shares: [
+      { name: "Ali", share: 240 },
+      { name: "Ahmed", share: 240 },
+      { name: "Hamza", share: 240 },
+      { name: "Hanan", share: 240 },
+      { name: "Usman", share: 240 },
+    ],
+    enteredBy: "Hanan",
+  },
+  {
+    id: 4,
+    type: "settlement",
+    description: "Settlement",
+    amount: 300,
+    date: "2 December 2026",
+    from: "Ali",
+    to: "Ahmed",
+    payers: [],
+    participants: [],
+    shares: [],
+    enteredBy: "Hanan",
+  },
 ];
 
 const BALANCES = [
@@ -61,14 +122,17 @@ function balanceColor(value) {
   return "#64748B";
 }
 
-function HistoryRow({ item, onEdit }) {
+function HistoryRow({ item, onOpen }) {
   const isSettlement = item.type === "settlement";
+  const payerLabel = isSettlement
+    ? `${item.from} paid ${item.to}`
+    : `Paid by ${item.payers.map((payer) => payer.member).join(", ")}`;
   return (
     <Pressable
       style={styles.historyRow}
       onPress={() => {
         if (!isSettlement) {
-          onEdit(item);
+          onOpen(item);
         }
       }}
       android_ripple={{ color: "rgba(10, 37, 64, 0.06)" }}
@@ -78,21 +142,18 @@ function HistoryRow({ item, onEdit }) {
       </View>
       <View style={styles.historyBody}>
         <Text style={styles.historyTitle}>{item.description}</Text>
-        <Text style={styles.historyMeta}>
-          {isSettlement ? `${item.from} paid ${item.to}` : `Paid by ${item.paidBy}`}
-        </Text>
+        <Text style={styles.historyMeta}>{payerLabel}</Text>
         <Text style={styles.historyDate}>{item.date}</Text>
       </View>
       <Text style={[styles.historyAmount, { color: isSettlement ? "#16A34A" : "#0A2540" }]}>
-        {isSettlement ? "-" : ""}
         {formatAmount(item.amount)}
       </Text>
     </Pressable>
   );
 }
 
-function HistoryTab({ onEdit }) {
-  if (HISTORY.length === 0) {
+function HistoryTab({ expenses, onOpen }) {
+  if (expenses.length === 0) {
     return (
       <View style={styles.tabEmpty}>
         <Text style={styles.tabEmptyText}>No expenses yet. Tap Add expense.</Text>
@@ -101,8 +162,8 @@ function HistoryTab({ onEdit }) {
   }
   return (
     <View>
-      {HISTORY.map((item) => (
-        <HistoryRow key={item.id} item={item} onEdit={onEdit} />
+      {expenses.map((item) => (
+        <HistoryRow key={item.id} item={item} onOpen={onOpen} />
       ))}
     </View>
   );
@@ -224,7 +285,7 @@ function MembersTab() {
   );
 }
 
-export default function GroupScreen({ group, onBack, onAddExpense, onEditExpense }) {
+export default function GroupScreen({ group, onBack, onAddExpense, onOpenExpenseDetails, expenses }) {
   const [activeTab, setActiveTab] = useState("history");
 
   return (
@@ -296,7 +357,9 @@ export default function GroupScreen({ group, onBack, onAddExpense, onEditExpense
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {activeTab === "history" ? <HistoryTab onEdit={onEditExpense} /> : null}
+        {activeTab === "history" ? (
+          <HistoryTab expenses={expenses} onOpen={onOpenExpenseDetails} />
+        ) : null}
         {activeTab === "balances" ? <BalancesTab /> : null}
         {activeTab === "members" ? <MembersTab /> : null}
       </ScrollView>

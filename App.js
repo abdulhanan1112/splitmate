@@ -3,13 +3,16 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaView, StyleSheet } from "react-native";
 import AuthScreen from "./components/AuthScreen";
 import MyGroupsScreen from "./components/MyGroupsScreen";
-import GroupScreen from "./components/GroupScreen";
+import GroupScreen, { INITIAL_EXPENSES } from "./components/GroupScreen";
 import ExpenseScreen from "./components/ExpenseScreen";
+import ExpenseDetailsScreen from "./components/ExpenseDetailsScreen";
 
 export default function App() {
   const [screen, setScreen] = useState("auth");
   const [selectedGroup, setSelectedGroup] = useState(null);
+  const [expenses, setExpenses] = useState(INITIAL_EXPENSES);
   const [expenseMode, setExpenseMode] = useState("add");
+  const [selectedExpense, setSelectedExpense] = useState(null);
 
   const openGroup = (group) => {
     setSelectedGroup(group);
@@ -23,16 +26,32 @@ export default function App() {
 
   const openAddExpense = () => {
     setExpenseMode("add");
+    setSelectedExpense(null);
     setScreen("expense");
   };
 
-  const openEditExpense = () => {
+  const openExpenseDetails = (expense) => {
+    setSelectedExpense(expense);
+    setScreen("expenseDetails");
+  };
+
+  const openEditExpense = (expense) => {
     setExpenseMode("edit");
+    setSelectedExpense(expense);
     setScreen("expense");
   };
 
   const closeExpense = () => {
     setScreen("group");
+  };
+
+  const closeExpenseDetails = () => {
+    setSelectedExpense(null);
+    setScreen("group");
+  };
+
+  const deleteExpense = (id) => {
+    setExpenses((current) => current.filter((item) => item.id !== id));
   };
 
   return (
@@ -52,7 +71,17 @@ export default function App() {
           group={selectedGroup}
           onBack={closeGroup}
           onAddExpense={openAddExpense}
-          onEditExpense={openEditExpense}
+          onOpenExpenseDetails={openExpenseDetails}
+          expenses={expenses}
+        />
+      ) : null}
+      {screen === "expenseDetails" && selectedGroup && selectedExpense ? (
+        <ExpenseDetailsScreen
+          expense={selectedExpense}
+          group={selectedGroup}
+          onBack={closeExpenseDetails}
+          onEdit={() => openEditExpense(selectedExpense)}
+          onDelete={deleteExpense}
         />
       ) : null}
       {screen === "expense" && selectedGroup ? (
@@ -60,6 +89,7 @@ export default function App() {
           mode={expenseMode}
           group={selectedGroup}
           onBack={closeExpense}
+          expense={selectedExpense}
         />
       ) : null}
     </SafeAreaView>

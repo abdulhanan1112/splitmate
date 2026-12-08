@@ -59,19 +59,25 @@ function computeShares(totalPaisa, count) {
   return Array.from({ length: count }, (_, index) => base + (index < remainder ? 1 : 0));
 }
 
-export default function ExpenseScreen({ mode, group, onBack }) {
+export default function ExpenseScreen({ mode, group, onBack, expense }) {
   const isEdit = mode === "edit";
   const nextPayerId = useRef(1);
 
+  const source = isEdit ? expense || EDIT_SAMPLE : null;
+
   const initialPayers = isEdit
-    ? EDIT_SAMPLE.payers.map((payer) => ({ id: nextPayerId.current++, ...payer }))
+    ? (source.payers || []).map((payer) => ({
+        id: nextPayerId.current++,
+        member: payer.member,
+        amount: Number(payer.amount).toFixed(2),
+      }))
     : [{ id: nextPayerId.current++, member: "", amount: "" }];
 
-  const [description, setDescription] = useState(isEdit ? EDIT_SAMPLE.description : "");
-  const [amount, setAmount] = useState(isEdit ? EDIT_SAMPLE.amount : "");
-  const [date, setDate] = useState(isEdit ? EDIT_SAMPLE.date : todayLabel());
+  const [description, setDescription] = useState(isEdit ? source.description : "");
+  const [amount, setAmount] = useState(isEdit ? Number(source.amount).toFixed(2) : "");
+  const [date, setDate] = useState(isEdit ? source.date : todayLabel());
   const [payers, setPayers] = useState(initialPayers);
-  const [participants, setParticipants] = useState(isEdit ? EDIT_SAMPLE.participants : []);
+  const [participants, setParticipants] = useState(isEdit ? source.participants || [] : []);
   const [saved, setSaved] = useState(false);
 
   const totalPaisa = parsePaisa(amount);
