@@ -76,7 +76,7 @@ export const INITIAL_EXPENSES = [
   },
 ];
 
-const BALANCES = [
+export const BALANCES = [
   { name: "Ali", balance: 800 },
   { name: "Ahmed", balance: -450 },
   { name: "Hamza", balance: -250 },
@@ -169,12 +169,12 @@ function HistoryTab({ expenses, onOpen }) {
   );
 }
 
-function BalancesTab() {
-  const hasBalance = BALANCES.some((member) => member.balance !== 0);
+function BalancesTab({ balances, onSettle }) {
+  const hasBalance = balances.some((member) => member.balance !== 0);
   return (
     <View>
       <View style={styles.card}>
-        {BALANCES.map((member) => (
+        {balances.map((member) => (
           <View key={member.name} style={styles.balanceRow}>
             <View style={styles.avatar}>
               <Text style={styles.avatarText}>{member.name.charAt(0)}</Text>
@@ -199,7 +199,7 @@ function BalancesTab() {
             <Pressable
               key={`${payment.from}-${payment.to}-${index}`}
               style={styles.suggestedRow}
-              onPress={() => {}}
+              onPress={() => onSettle({ from: payment.from, to: payment.to, amount: payment.amount })}
               android_ripple={{ color: "rgba(10, 37, 64, 0.06)" }}
             >
               <View style={styles.transferIcon}>
@@ -285,7 +285,7 @@ function MembersTab() {
   );
 }
 
-export default function GroupScreen({ group, onBack, onAddExpense, onOpenExpenseDetails, expenses }) {
+export default function GroupScreen({ group, onBack, onAddExpense, onOpenExpenseDetails, expenses, balances, onOpenSettleUp }) {
   const [activeTab, setActiveTab] = useState("history");
 
   return (
@@ -325,7 +325,7 @@ export default function GroupScreen({ group, onBack, onAddExpense, onOpenExpense
           </Pressable>
           <Pressable
             style={styles.settleButton}
-            onPress={() => {}}
+            onPress={() => onOpenSettleUp(null)}
             android_ripple={{ color: "rgba(10, 37, 64, 0.08)" }}
           >
             <Text style={styles.settleText}>Settle Up</Text>
@@ -360,7 +360,9 @@ export default function GroupScreen({ group, onBack, onAddExpense, onOpenExpense
         {activeTab === "history" ? (
           <HistoryTab expenses={expenses} onOpen={onOpenExpenseDetails} />
         ) : null}
-        {activeTab === "balances" ? <BalancesTab /> : null}
+        {activeTab === "balances" ? (
+          <BalancesTab balances={balances} onSettle={onOpenSettleUp} />
+        ) : null}
         {activeTab === "members" ? <MembersTab /> : null}
       </ScrollView>
     </View>
